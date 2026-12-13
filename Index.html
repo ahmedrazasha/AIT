@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIT Khata Master</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#0e1b2c;--navy:#10243d;--navy2:#193656;--bg:#eef1f5;--line:#dde3ec;--mut:#64748b;--acc:#0f9f8a;--blue:#2563eb;--green:#0f9f6e;--red:#d9363e;--amber:#d98a06}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Inter,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;font-size:14px}
+#app{height:100vh;display:flex;flex-direction:column}
+.urdu,.u{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif;direction:rtl}
+svg{display:block;flex:none}
+/* app bar */
+.appbar{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--acc);display:grid;place-items:center}
+.brand h1{margin:0;font-size:14px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.brand small{display:block;opacity:.7;font-size:11px;white-space:nowrap}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);padding:5px 12px;border-radius:20px;font-size:12px;max-width:340px}
+.chip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.chip i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:12px;white-space:nowrap}
+.chip i.ok{background:rgba(52,211,153,.2);color:#8ff0c8}.chip i.warn{background:rgba(251,191,36,.22);color:#ffd873}
+.grow{flex:1}
+.tb{display:flex;gap:2px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px;position:relative}
+.ib{border:0;background:transparent;color:#fff;border-radius:8px;padding:6px 9px;display:inline-flex;align-items:center;gap:6px;font:600 12px Inter,sans-serif;cursor:pointer}
+.ib:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.ib:disabled{opacity:.32;cursor:default}
+.ib.pri{background:var(--acc)}
+.pop{display:none;position:absolute;top:100%;left:0;margin-top:6px;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.25);min-width:300px;max-height:360px;overflow:auto;z-index:50;padding:6px}
+.pop.open{display:block}
+.pop button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;cursor:pointer;font:500 13px Inter}
+.pop button:hover{background:#eef3f9}.pop small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.pop .none{padding:14px;color:var(--mut);font-size:13px}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:10px 12px 0}
+.st{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+.st small{color:var(--mut);font-weight:600;font-size:11px}
+.st b{display:block;font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+.st.a b{color:var(--navy2)}.st.b b{color:#6d4bd6}.st.c b{color:var(--green)}.st.d b{color:var(--red)}
+.bar{height:4px;background:#e5eaf1;border-radius:3px;margin-top:5px;overflow:hidden}.bar div{height:100%;background:var(--green);width:0}
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;align-items:center}
+.filters input,.filters select,.fld{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:13px Inter;color:var(--ink)}
+.sbox{position:relative;flex:1;min-width:200px}.sbox svg{position:absolute;left:10px;top:9px;color:var(--mut)}.sbox input{width:100%;padding-left:34px}
+.btn{border:0;border-radius:9px;padding:8px 13px;font:600 13px Inter;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn-p{background:var(--acc);color:#fff}.btn-g{background:#e6ebf2;color:var(--ink)}.btn-b{background:var(--blue);color:#fff}.btn-r{background:var(--red);color:#fff}.btn-s{background:var(--green);color:#fff}
+.zoom{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.zoom button{border:0;background:none;padding:7px 10px;font:700 12px Inter;cursor:pointer}.zoom button:hover{background:#eef3f9}.zoom span{font-size:11px;color:var(--mut);padding:0 6px;min-width:46px;text-align:center}
+.tabs{display:flex;gap:4px;padding:0 12px}
+.tab{border:0;background:#dfe5ee;color:#475569;padding:9px 16px;border-radius:10px 10px 0 0;font:600 13px Inter;cursor:pointer;display:flex;align-items:center;gap:7px}
+.tab.on{background:#fff;color:var(--ink)}
+.hint{margin-left:auto;font-size:11px;color:var(--amber);align-self:center;padding-right:6px}
+/* table */
+#wrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fff;margin:0 12px 12px;border:1px solid var(--line);border-radius:0 12px 12px 12px;scrollbar-gutter:stable}
+table.grid{width:100%;table-layout:fixed;border-collapse:collapse}
+.grid th{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;padding:9px .3em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.grid td{padding:3px .3em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #edf0f5;border-left:1px solid #f3f5f9;line-height:1.75}
+.grid td.u{font-size:1.2em;line-height:1.6}
+.grid tbody tr:hover td{background:#f4f8fd}
+.grid tr.paidrow td{background:#f5fcf8}
+.grid td.act{overflow:visible}
+.grid tfoot td{position:sticky;bottom:0;background:#e8eef6;font-weight:700;border-top:2px solid var(--navy);line-height:2}
+.pill{font-size:.8em;font-weight:600;padding:2px .6em;border-radius:20px;display:inline-block;line-height:1.5}
+.pill.paid{background:#dcf5e9;color:#0b6b46}.pill.partial{background:#fdf0cf;color:#8a5a00}.pill.unpaid{background:#fde2e3;color:#a1242b}
+.g{color:var(--green);font-weight:600}.r{color:var(--red);font-weight:600}
+.acts{display:flex;gap:4px;justify-content:center}
+.ab{width:28px;height:28px;border:0;border-radius:8px;display:grid;place-items:center;cursor:pointer;background:#eef2f7;color:#475569}
+.ab:hover{filter:brightness(.94)}
+.ab.pay{background:#dff6ec;color:#0a7d55}.ab.his{background:#e3edff;color:#2457c5}.ab.edt{background:#fff0d6;color:#a76a00}.ab.del{background:#fde4e5;color:#c22f37}
+.empty{padding:60px 20px;text-align:center;color:var(--mut)}
+.empty h2{color:var(--ink);margin:0 0 6px}.empty .row{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.simple{width:100%;border-collapse:collapse;font-size:14px}
+.simple th{position:sticky;top:0;background:var(--navy);color:#fff;padding:10px;text-align:center}
+.simple td{padding:8px 10px;border-bottom:1px solid #edf0f5;text-align:center}
+.simple tfoot td{background:#e8eef6;font-weight:700}
+/* modals */
+.mbg{display:none;position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:90;align-items:center;justify-content:center;padding:14px}
+.mbg.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:560px;max-height:94vh;overflow:auto;padding:20px}
+.modal h3{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:9px}
+.modal label{display:block;font-size:12px;font-weight:600;color:#475569;margin:11px 0 4px}
+.modal input:not([type=checkbox]):not([type=radio]),.modal select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:14px Inter}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.note{background:#fff7e0;border-radius:10px;padding:10px 12px;font-size:13px}
+.info{background:#e9f7f4;color:#0b6b5c;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}.info.bad{background:#fdecec;color:#a1242b}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:4px}.chk label{display:flex;gap:6px;align-items:center;margin:0;font-weight:500;color:var(--ink)}
+.timeline{width:100%;border-collapse:collapse;font-size:13px}.timeline th{background:#eef2f7;padding:8px;text-align:center}.timeline td{padding:7px 8px;border-bottom:1px solid #edf0f5;text-align:center}
+.toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:var(--navy);color:#fff;padding:10px 16px;border-radius:11px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.toast.err{background:var(--red)}
+input.uf,.filters input.uf{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif!important;font-size:20px!important;direction:rtl;text-align:right;line-height:1.9;padding-top:2px!important;padding-bottom:2px!important}
+.selbar{display:none;margin:0 12px 8px;background:#e9f7f4;border:1px solid #b9e6dd;border-radius:10px;padding:7px 12px;gap:16px;align-items:center;flex-wrap:wrap;font-size:13px}
+.grid .selrow td{background:#e3f5f0!important}
+.grid input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc);cursor:pointer;vertical-align:middle}
+@media(max-width:900px){.lb{display:none}.stats{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+/* print */
+#printArea{display:none}
+.pt{border-collapse:collapse;table-layout:fixed;width:100%;font-family:'Times New Roman',Times,serif;color:#000}
+.pt th,.pt td{border:1px solid #000;text-align:center;overflow:hidden;white-space:nowrap;padding:0 .15em}
+.pt th{font-weight:700;line-height:1.3}
+.pt td{line-height:1}
+.pt td.u{font-size:1.15em}
+.pt tr.tot td{font-weight:700}
+.ptitle{text-align:center;font-family:'Times New Roman',serif;overflow:hidden}
+.pg{box-sizing:border-box;background:#fff;overflow:hidden}
+.slip table{width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px}.slip th,.slip td{border:1px solid #000;padding:7px;text-align:center}
+@media print{
+ html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+ #app,.toasts{display:none!important}
+ #printArea{display:block!important}
+ .pg{page-break-after:always;break-after:page}
+ .pg:last-child{page-break-after:auto;break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="appbar">
+ <div class="brand"><div class="logo" data-ic="ledger" data-s="20"></div><div><h1 id="tTitle"></h1><small id="tCircle"></small></div></div>
+ <div class="chip" title="Auto-saved in this browser as well"><b id="chipName">Untitled</b><i id="chipState" class="ok">Browser autosave</i></div>
+ <div class="grow"></div>
+ <div class="tb">
+  <button class="ib" id="bNew" data-ic="new" title="New empty file"><span class="lb">New</span></button>
+  <button class="ib" id="bOpen" data-ic="open" title="Open Excel file (Ctrl+O)"><span class="lb">Open</span></button>
+  <button class="ib" id="bRecent" data-ic="recent" title="Recent files"><span class="lb">Recent</span></button>
+  <button class="ib" id="bReload" data-ic="refresh" title="Excel file se dobara load karein (bahar badlav ho to)"><span class="lb">Reload</span></button>
+  <div class="pop" id="recentPop"></div>
+ </div>
+ <div class="tb">
+  <button class="ib pri" id="bSave" data-ic="save" title="Save to Excel file (Ctrl+S)"><span class="lb">Save</span></button>
+  <button class="ib" id="bSaveAs" data-ic="copy" title="Save as new Excel file"><span class="lb">Save As</span></button>
+ </div>
+ <div class="tb">
+  <button class="ib" id="bUndo" data-ic="undo" title="Undo (Ctrl+Z)"></button>
+  <button class="ib" id="bRedo" data-ic="redo" title="Redo (Ctrl+Y)"></button>
+ </div>
+ <div class="tb">
+  <button class="ib" id="bImport" data-ic="import" title="Import Excel / CSV / TXT / PDF"><span class="lb">Import</span></button>
+  <button class="ib" id="bExport" data-ic="export" title="Download a copy of the Excel file"><span class="lb">Export</span></button>
+  <button class="ib" id="bPrint" data-ic="print" title="Print (Ctrl+P)"><span class="lb">Print</span></button>
+  <button class="ib" id="bSet" data-ic="gear" title="Settings"></button>
+ </div>
+</header>
+
+<section class="stats">
+ <div class="st a"><small>Records</small><b id="sTotal">0</b></div>
+ <div class="st b"><small>Total Amount (Rs.)</small><b id="sOpen">0</b></div>
+ <div class="st c"><small>Received / Jama (Rs.)</small><b id="sPaid">0</b><div class="bar"><div id="sPct"></div></div></div>
+ <div class="st d"><small>Balance / Remaining (Rs.)</small><b id="sBal">0</b></div>
+</section>
+
+<section class="filters">
+ <div class="sbox"><span data-ic="search" data-s="16"></span><input id="flSearch" placeholder="Search name, father, CNIC, PSID…  (Enter = quick jama if one match)"></div>
+ <select id="flChak"><option value="">All Chaks</option></select>
+ <select id="flType"><option value="">All Types</option><option>Crop</option><option>Orchard</option></select>
+ <select id="flStatus"><option value="">All Status</option><option value="paid">Fully Paid</option><option value="partial">Partial</option><option value="unpaid">Unpaid</option></select>
+ <input type="date" id="flFrom" title="Payments from"><input type="date" id="flTo" title="Payments to">
+ <button class="btn btn-g" id="bClear">Clear</button>
+ <button class="btn btn-p" id="bAdd" data-ic="plus">Add Farmer</button>
+</section>
+
+<div class="selbar" id="selBar"></div>
+<div class="tabs">
+ <button class="tab on" data-tab="1"><span data-ic="list" data-s="16"></span>Ledger</button>
+ <button class="tab" data-tab="2"><span data-ic="chart" data-s="16"></span>Chak Summary</button>
+ <button class="tab" data-tab="3"><span data-ic="cal" data-s="16"></span>Date-wise Vasooli</button>
+ <span class="hint" id="hint"></span>
+ <div class="zoom" id="zoomBox"><button id="zMinus" title="Smaller font">A−</button><span id="zLbl">Auto</span><button id="zPlus" title="Bigger font">A+</button><button id="zAuto" title="Auto fit to screen">Auto</button></div>
+</div>
+<div id="wrap"></div>
+
+<!-- PAY -->
+<div class="mbg" id="payModal"><div class="modal">
+ <h3><span data-ic="pay" data-s="22"></span>Jama Karein — <span id="payName"></span></h3>
+ <div class="note">Amount: <b id="payStart"></b> · Pehle jama: <b id="payAlready"></b> · <span style="color:#c22f37">Balance: <b id="payBal"></b></span></div>
+ <label>Jama shuda raqam (Rs.) *</label><input type="number" id="payAmt" placeholder="e.g. 5000">
+ <div class="mf" style="justify-content:flex-start;margin-top:8px"><button class="btn btn-g" id="payFull">Full Balance</button></div>
+ <div class="g2"><div><label>Date</label><input type="date" id="payDate"></div><div><label>PSID / Receipt</label><input id="payPsid"></div></div>
+ <label>Note</label><input id="payNote" placeholder="Bank / Cash / JazzCash">
+ <div class="mf"><button class="btn btn-g" data-close>Cancel</button><button class="btn btn-s" id="paySave">Save Jama</button></div>
+</div></div>
+
+<!-- FORM -->
+<div class="mbg" id="formModal"><div class="modal">
+ <h3 id="formTitle">Add Farmer</h3><input type="hidden" id="editId">
+ <div class="g2"><div><label>Sr#</label><input id="ffSr"></div><div><label>Chak / Mouza *</label><input id="ffChak" placeholder="150/P"></div></div>
+ <div class="g2"><div><label>Qanungoi</label><input id="ffQan"></div><div><label>Patwar</label><input id="ffPat"></div></div>
+ <label>Name *</label><input id="ffName">
+ <label>Father Name</label><input id="ffFather">
+ <div class="g2"><div><label>CNIC</label><input id="ffCnic" placeholder="3520012345671"></div><div><label>Cultivation Type</label><select id="ffType"><option>Crop</option><option>Orchard</option></select></div></div>
+ <div class="g2"><div><label>Tax Year</label><input id="ffYear"></div><div><label>Amount (Rs.) *</label><input type="number" id="ffOpen"></div></div>
+ <label>PSID</label><input id="ffPsid">
+ <div class="mf"><button class="btn btn-g" data-close>Cancel</button><button class="btn btn-s" id="formSave">Save</button></div>
+</div></div>
+
+<!-- HISTORY -->
+<div class="mbg" id="histModal"><div class="modal" style="max-width:760px">
+ <h3><span data-ic="hist" data-s="22"></span>Khata — <span id="histName"></span></h3>
+ <p id="histMeta" style="font-size:13px;color:#555;margin:0 0 10px"></p>
+ <table class="timeline"><thead><tr><th>Date</th><th>Detail</th><th>PSID</th><th>Jama</th><th>Balance</th><th></th></tr></thead><tbody id="histBody"></tbody></table>
+ <div class="mf"><button class="btn btn-b" id="histPrint">Print Khata Slip</button><button class="btn btn-g" data-close>Close</button></div>
+</div></div>
+
+<!-- IMPORT -->
+<div class="mbg" id="impModal"><div class="modal">
+ <h3><span data-ic="import" data-s="22"></span>Import</h3>
+ <div class="info" id="impInfo"></div>
+ <label>Mode</label>
+ <div class="chk" style="flex-direction:column;gap:8px">
+  <label><input type="radio" name="impMode" value="append" checked> Append — sirf naye records add karo (same PSID skip)</label>
+  <label><input type="radio" name="impMode" value="replace"> Replace — poora database badal do (Undo se wapis aa sakta hai)</label>
+ </div>
+ <div class="mf"><button class="btn btn-g" data-close>Cancel</button><button class="btn btn-p" id="impGo">Import</button></div>
+</div></div>
+
+<!-- PRINT -->
+<div class="mbg" id="prtModal"><div class="modal" style="max-width:620px">
+ <h3><span data-ic="print" data-s="22"></span>Print Settings</h3>
+ <div class="g3">
+  <div><label>Paper</label><select id="pPaper"><option>A4</option><option>Legal</option><option>A3</option><option>Letter</option></select></div>
+  <div><label>Orientation</label><select id="pOrient"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select></div>
+  <div><label>Margin (mm)</label><input type="number" id="pMargin" min="0" max="30"></div>
+  <div><label>Rows per page (0 = auto)</label><input type="number" id="pRows" min="0" max="200"></div>
+  <div><label>Font size pt (0 = auto fit)</label><input type="number" id="pFont" min="0" max="40" step="0.5"></div>
+ </div>
+ <div id="pColsBox"><label>Columns</label><div class="chk" id="pCols"></div></div>
+ <div class="chk" id="pSelRow" style="margin-top:12px"><label><input type="checkbox" id="pSel"> Sirf selected rows print karein (<span id="pSelN"></span>)</label></div>
+ <div class="chk" style="margin-top:12px"><label><input type="checkbox" id="pTitle"> Show heading on every page</label><label><input type="checkbox" id="pTotals"> Total row at the end</label></div>
+ <div id="pHeadBox"><label>Heading line 1</label><input id="pH1"><label>Heading line 2</label><input id="pH2"><label>Heading line 3 (optional, e.g. Chak 150/P Recovery List)</label><input id="pH3" placeholder="Optional"></div>
+ <div class="info" id="pInfo"></div>
+ <div class="mf"><button class="btn btn-g" data-close>Close</button><button class="btn btn-p" id="pGo" data-ic="print">Print</button></div>
+</div></div>
+
+<!-- SETTINGS -->
+<div class="mbg" id="setModal"><div class="modal">
+ <h3><span data-ic="gear" data-s="22"></span>Settings</h3>
+ <label>Register title</label><input id="sTitleIn">
+ <label>Circle & Tehsil</label><input id="sCircleIn">
+ <label>Default tax year (new farmers)</label><input id="sYearIn">
+ <div class="chk" style="margin-top:14px"><label><input type="checkbox" id="sAuto"> Auto-save changes into the Excel file (jab file linked ho)</label></div>
+ <div class="info" id="sInfo"></div>
+ <div class="mf" style="justify-content:space-between"><button class="btn btn-r" id="sWipe">Clear browser data</button><span><button class="btn btn-g" data-close>Cancel</button> <button class="btn btn-s" id="sSave">Save</button></span></div>
+</div></div>
+</div>
+
+<div id="printArea"></div>
+<style id="pageStyle"></style>
+<div class="toasts" id="toasts"></div>
+<input type="file" id="openInput" accept=".xlsx,.xlsm,.xls,.csv" hidden>
+<input type="file" id="impInput" accept=".xlsx,.xlsm,.xls,.csv,.txt,.pdf" hidden>
+
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isUrdu=s=>/[\u0600-\u06FF]/.test(s||'');
+const num=v=>{if(typeof v==='number')return isFinite(v)?v:0;const n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const fmtN=n=>(Number(n)||0).toLocaleString('en-PK');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const uid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const FS=!!(window.showSaveFilePicker&&window.showOpenFilePicker);
+const XLSX_TYPE={description:'Excel workbook',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}};
+
+/* ---------- icons (screen only) ---------- */
+const IC={
+ ledger:'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 8h6M9 12h6M9 16h3',
+ new:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 12v5M9.5 14.5h5',
+ open:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H3zM3 10h18l-1.6 7.4a2 2 0 0 1-2 1.6H6.6a2 2 0 0 1-2-1.6z',
+ recent:'M12 7v5l3 2M21 12a9 9 0 1 1-3-6.7M21 4v4h-4',
+ save:'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+ copy:'M9 9h10v10H9zM5 15V5h10',
+ undo:'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+ redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
+ import:'M12 15V4M8 8l4-4 4 4M5 15v4h14v-4',
+ export:'M12 4v11M8 11l4 4 4-4M5 19h14',
+ print:'M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z',
+ gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+ search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+ plus:'M12 5v14M5 12h14',
+ pay:'M3 7h18v10H3zM12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6.5 10v.01M17.5 14v.01',
+ hist:'M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 8v4l3 2',
+ edit:'M4 20h4L18 10l-4-4L4 16zM13 7l4 4',
+ trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',
+ list:'M8 6h12M8 12h12M8 18h12M4 6v.01M4 12v.01M4 18v.01',
+ chart:'M5 20V10M12 20V4M19 20v-7',
+ refresh:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+ cal:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M9 4v4M15 4v4'
+};
+const ic=(n,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
+function hydrateIcons(root=document){root.querySelectorAll('[data-ic]').forEach(e=>{if(e.dataset.done)return;e.dataset.done=1;e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic,+e.dataset.s||18))})}
+
+/* ---------- state ---------- */
+const DEF={title:'AIT LAND BASE RECOVERY REGISTER',circle:'CIRCLE BARTHLA TEHSIL SADIQABAD',year:'2026-27',v:2,autoFile:true,screenFont:0,
+ print:{paper:'A4',orient:'landscape',margin:8,rows:0,font:0,h1:null,h2:null,h3:'',title:false,totals:true,cols:{sr:1,qanungoi:1,patwar:1,chak:1,name:1,father:1,cnic:1,type:1,year:1,opening:1,psid:1,received:1,balance:0}}};
+function mergeSettings(s){const o=JSON.parse(JSON.stringify(DEF));if(s){Object.assign(o,s,{print:Object.assign({},DEF.print,s.print||{},{cols:Object.assign({},DEF.print.cols,(s.print&&s.print.cols)||{})})})}if(!s||!s.v||s.v<2)o.print.totals=true;o.v=2;return o}
+const state={records:[],settings:mergeSettings(),extraCols:[],dataSheet:'AIT Data',wb:null,fileName:'',handle:null,dirty:false,lastSaved:0,curFont:16,hidden:0,fileMod:0,saving:false,lastSession:null,sel:new Set(),viewIds:[],lastSel:-1,printSelOnly:false};
+let tab=1;
+
+/* money */
+const paid=r=>(r.payments||[]).reduce((a,p)=>a+(Number(p.amount)||0),0);
+const bal=r=>(Number(r.opening)||0)-paid(r);
+const stOf=r=>{const b=bal(r),p=paid(r);return(b<=0&&(Number(r.opening)||0)>0)?'paid':p>0?'partial':'unpaid'};
+const STL={paid:'Paid',partial:'Partial',unpaid:'Unpaid'};
+
+/* columns */
+const COLS=[
+ {k:'sr',lbl:'Sr#',h:['Sr#'],pri:9,t:(r,i)=>String(r.sr||i+1)},
+ {k:'qanungoi',lbl:'Qanungoi',h:['Name','Qanungoi'],pri:2,t:r=>r.qanungoi||''},
+ {k:'patwar',lbl:'Patwar',h:['Name','Patwar'],pri:2,t:r=>r.patwar||''},
+ {k:'chak',lbl:'Chak / Mouza',h:['Name Chak','/ Mouza'],pri:8,t:r=>r.chak||''},
+ {k:'name',lbl:'Name',h:['Name'],pri:10,t:r=>r.name||''},
+ {k:'father',lbl:'Father Name',h:['Father','Name'],pri:6,t:r=>r.father||''},
+ {k:'cnic',lbl:'CNIC',h:['CNIC'],pri:5,t:r=>r.cnic||''},
+ {k:'type',lbl:'Type',h:['Cultivation','Type'],pri:3,t:r=>r.type||''},
+ {k:'year',lbl:'Tax Year',h:['Tax','Year'],pri:3,t:r=>r.year||''},
+ {k:'opening',lbl:'Amount',h:['Amount'],pri:9,num:1,t:r=>String(Number(r.opening)||0)},
+ {k:'psid',lbl:'PSID',h:['PSID'],pri:4,t:r=>r.psid||''},
+ {k:'received',lbl:'Received',h:['Payment','Received'],pri:9,num:1,t:r=>{const p=paid(r);return p?String(p):''}},
+ {k:'balance',lbl:'Balance',h:['Balance'],pri:9,num:1,t:r=>String(bal(r))},
+ {k:'status',lbl:'Status',h:['Status'],pri:7,screenOnly:1,t:r=>STL[stOf(r)]}
+];
+const disp=(c,r,i)=>{const t=c.t(r,i);return c.num&&t!==''?fmtN(t):t};
+
+/* ---------- text measuring ---------- */
+const URDU="'Jameel Noori Nastaleeq','Noto Nastaliq Urdu',serif",LAT_S="Inter,'Segoe UI',Arial,sans-serif",LAT_P="'Times New Roman',Times,serif";
+const mc=document.createElement('canvas').getContext('2d');let wcache=new Map();
+function tw(t,bold,mode){t=String(t);const u=isUrdu(t);const k=mode+(bold?'b':'n')+(u?'u':'l')+t;let w=wcache.get(k);if(w===undefined){const sc=mode==='print'?1.15:1.2;mc.font=(bold?'700 ':'400 ')+(u?16*sc:16)+'px '+(u?URDU:(mode==='print'?LAT_P:LAT_S));w=mc.measureText(t).width;wcache.set(k,w)}return w}
+
+/* ---------- IndexedDB ---------- */
+const idb=new Promise(res=>{try{const q=indexedDB.open('ait_khata_master',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}});
+async function idbGet(k){const d=await idb;if(!d)return null;return new Promise(r=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+async function idbSet(k,v){const d=await idb;if(!d)return false;return new Promise(r=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false);t.onabort=()=>r(false)}catch(e){r(false)}})}
+
+/* ---------- toast / modal ---------- */
+function toast(m,type){const d=document.createElement('div');d.className='toast'+(type==='err'?' err':'');d.textContent=m;$('toasts').appendChild(d);setTimeout(()=>d.remove(),type==='err'?4500:2400)}
+const syncUrdu=el=>{if(el.type==='checkbox'||el.type==='radio'||el.type==='date'||el.type==='number'||el.type==='file'||el.type==='hidden')return;el.classList.toggle('uf',isUrdu(el.value))};
+document.addEventListener('input',e=>{if(e.target.tagName==='INPUT')syncUrdu(e.target)});
+const openM=id=>{document.querySelectorAll('#'+id+' input').forEach(syncUrdu);$(id).classList.add('open')},closeM=id=>$(id).classList.remove('open');
+
+/* ---------- undo / redo ---------- */
+const undoS=[],redoS=[];
+const snap=()=>JSON.stringify({r:state.records,h:{title:state.settings.title,circle:state.settings.circle,year:state.settings.year}});
+function restoreSnap(js){const o=JSON.parse(js);state.records=o.r;Object.assign(state.settings,o.h)}
+function pushUndo(){undoS.push(snap());if(undoS.length>40)undoS.shift();redoS.length=0}
+function undo(){if(!undoS.length)return;redoS.push(snap());restoreSnap(undoS.pop());afterChange();toast('Undo')}
+function redo(){if(!redoS.length)return;undoS.push(snap());restoreSnap(redoS.pop());afterChange();toast('Redo')}
+function change(fn){pushUndo();fn();afterChange()}
+function afterChange(){state.dirty=true;render();persistSoon();scheduleFile()}
+
+/* ---------- persistence (browser) ---------- */
+const exportData=()=>({records:state.records,settings:state.settings,extraCols:state.extraCols,dataSheet:state.dataSheet});
+function applyData(d){state.records=d.records||[];state.settings=mergeSettings(d.settings);state.extraCols=d.extraCols||[];state.dataSheet=d.dataSheet||'AIT Data'}
+let ptimer;function persistSoon(){clearTimeout(ptimer);ptimer=setTimeout(persist,500)}
+async function persist(){idbSet('prefs',state.settings);if(state.records.length||state.fileName)await idbSet('current',{fileName:state.fileName,data:exportData(),dirty:state.dirty,fileMod:state.fileMod||0,savedAt:Date.now()});if(state.fileName)updateRecent()}
+async function updateRecent(){if(!state.fileName)return;let list=(await idbGet('recent'))||[];list=list.filter(e=>e.name!==state.fileName);list.unshift({name:state.fileName,handle:state.handle||null,savedAt:Date.now(),count:state.records.length,data:exportData()});list=list.slice(0,8);if(!await idbSet('recent',list)){list.forEach(x=>x.handle=null);await idbSet('recent',list)}}
+
+/* ---------- Excel read ---------- */
+function dateStr(v){if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+12*3600*1000);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+ v=String(v==null?'':v).trim();let m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(m)return m[3]+'-'+pad(m[2])+'-'+pad(m[1]);return v}
+const cell=v=>v instanceof Date?dateStr(v):String(v==null?'':v).trim();
+function hkey(h){const s=String(h==null?'':h).toLowerCase().replace(/[\s_\-\/\.#:()]+/g,'');if(!s)return null;
+ if(/recordid|^id$/.test(s))return'id';if(/qanung|qanoongo|kanung/.test(s))return'qanungoi';if(/patwar/.test(s))return'patwar';
+ if(/chak|mouza|mauza/.test(s))return'chak';if(/father|walid|wald/.test(s))return'father';if(/cnic/.test(s))return'cnic';
+ if(/cultivation|^type$/.test(s))return'type';if(/year/.test(s))return'year';if(/psid/.test(s))return'psid';
+ if(/received|jama|^paid/.test(s))return'received';if(/balance|balance|remaining|status/.test(s))return'skip';
+ if(/amount|opening|^tax$/.test(s))return'opening';if(/^(sr|srno|sno|serial|serialno)$/.test(s))return'sr';
+ if(/^(name|farmername)$/.test(s))return'name';return null}
+function findHeader(rows){for(let i=0;i<Math.min(rows.length,15);i++){const map={},extras=[];let n=0;rows[i].forEach((h,ci)=>{const k=hkey(h);if(k&&k!=='skip'){if(map[k]===undefined){map[k]=ci;n++}}else if(!k&&String(h).trim()){extras.push({name:String(h).trim(),idx:ci})}});
+  if(n>=4&&(map.name!==undefined||map.cnic!==undefined))return{hr:i,map,extras}}return null}
+function rowsToRecords(rows,payMap){
+ let H=findHeader(rows);if(!H){const first=rows[0]||[];const numLike=first[9]!==undefined&&first[9]!==''&&!isNaN(num(first[9]))&&/\d/.test(String(first[9]));
+  H={hr:numLike?-1:0,map:{sr:0,qanungoi:1,patwar:2,chak:3,name:4,father:5,cnic:6,type:7,year:8,opening:9,psid:10,received:11},extras:[]}}
+ const out=[];rows.slice(H.hr+1).forEach(row=>{if(!row||!row.some(x=>String(x).trim()!==''))return;const g=k=>H.map[k]!==undefined?cell(row[H.map[k]]):'';
+  const name=g('name');if(!name&&!g('psid'))return;if(/^(grand\s*)?total/i.test(name))return;
+  const r={id:g('id')||uid(),sr:g('sr'),qanungoi:g('qanungoi'),patwar:g('patwar'),chak:g('chak'),name,father:g('father'),cnic:g('cnic'),type:g('type')||'Crop',year:g('year')||'',opening:num(g('opening')),psid:g('psid'),payments:[],extra:{}};
+  H.extras.forEach(e=>{const v=cell(row[e.idx]);if(v!=='')r.extra[e.name]=v});
+  const rec=num(g('received'));
+  if(payMap&&payMap[r.id]){r.payments=payMap[r.id];const d=rec-r.payments.reduce((a,p)=>a+p.amount,0);if(Math.abs(d)>0.01)r.payments.push({date:'',amount:d,psid:r.psid,note:'Excel edit adjustment'})}else if(rec>0)r.payments.push({date:'',amount:rec,psid:r.psid,note:'Opening received'});
+  out.push(r)});
+ return{records:out,extras:H.extras.map(e=>e.name)}}
+const rowsOf=ws=>XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true,blankrows:false});
+function parseWorkbook(wb){
+ const names=wb.SheetNames;const low=n=>n.toLowerCase();
+ const payName=names.find(n=>/^(ait )?payments$/i.test(n)),setName=names.find(n=>/^ait settings$/i.test(n));
+ let dataName=names.find(n=>/^ait data$/i.test(n));
+ if(!dataName)dataName=names.find(n=>n!==payName&&n!==setName&&findHeader(rowsOf(wb.Sheets[n])))||names.find(n=>n!==payName&&n!==setName)||names[0];
+ let payMap=null;
+ if(payName){payMap={};const pr=rowsOf(wb.Sheets[payName]);let hi={};(pr[0]||[]).forEach((h,i)=>{const s=String(h).toLowerCase().replace(/[^a-z]/g,'');if(s==='recordid'||s==='id')hi.id=i;else if(s==='date')hi.date=i;else if(s==='amount')hi.amount=i;else if(s==='note')hi.note=i;else if(s==='psid')hi.psid=i});
+  if(hi.id!==undefined)pr.slice(1).forEach(row=>{const id=cell(row[hi.id]);if(!id)return;const a=num(row[hi.amount]);if(!a)return;(payMap[id]=payMap[id]||[]).push({date:dateStr(row[hi.date]),amount:a,psid:cell(row[hi.psid]),note:cell(row[hi.note])})})}
+ const res=rowsToRecords(rowsOf(wb.Sheets[dataName]),payMap);
+ let set=null;if(setName){set={};rowsOf(wb.Sheets[setName]).slice(1).forEach(r=>{if(r[0])set[String(r[0])]=r[1]})}
+ return{records:res.records,extras:res.extras,dataSheet:dataName,set}}
+function splitLine(l){return l.split(/\t|\s*[|;]\s*|,/).map(s=>s.trim())}
+const txtRows=t=>t.split(/\r?\n/).filter(l=>l.trim()).map(splitLine);
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('PDF library load nahi hui (internet chahiye)'));document.head.appendChild(s)})}
+async function pdfRows(file){if(!window.pdfjsLib){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const rows=[];
+ for(let p=1;p<=pdf.numPages;p++){const c=await(await pdf.getPage(p)).getTextContent();const lines={};c.items.forEach(it=>{const s=it.str.trim();if(!s)return;const y=Math.round(it.transform[5]/3);(lines[y]=lines[y]||[]).push({x:it.transform[4],s})});
+  Object.keys(lines).map(Number).sort((a,b)=>b-a).forEach(y=>rows.push(lines[y].sort((a,b)=>a.x-b.x).map(o=>o.s)))}
+ return rows}
+async function parseAnyFile(file){const n=file.name.toLowerCase();
+ if(n.endsWith('.pdf'))return rowsToRecords(await pdfRows(file));
+ if(n.endsWith('.txt'))return rowsToRecords(txtRows(await file.text()));
+ if(n.endsWith('.csv')){const wb=XLSX.read(await file.text(),{type:'string',raw:true});return parseWorkbook(wb)}
+ const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});const r=parseWorkbook(wb);r.wb=wb;return r}
+
+/* ---------- Excel write ---------- */
+function setSheet(wb,name,ws){if(wb.SheetNames.includes(name))wb.Sheets[name]=ws;else XLSX.utils.book_append_sheet(wb,ws,name)}
+function buildXlsx(){
+ const S=state;
+ const hdr=['Sr#','Name Qanungoi','Name Patwar','Name Chak / Mouza','Name','Father Name','CNIC','Cultivation Type','Tax Year','Amount','PSID','Payment Received',...S.extraCols,'Record ID'];
+ const rows=[hdr];
+ S.records.forEach(r=>{const p=paid(r);rows.push([/^\d+$/.test(r.sr)?Number(r.sr):r.sr,r.qanungoi||'',r.patwar||'',r.chak||'',r.name||'',r.father||'',r.cnic||'',r.type||'',/^\d{1,4}$/.test(r.year)?Number(r.year):(r.year||''),Number(r.opening)||0,r.psid||'',p?p:'',...S.extraCols.map(c=>(r.extra&&r.extra[c])||''),r.id])});
+ const ws1=XLSX.utils.aoa_to_sheet(rows);
+ ws1['!cols']=[6,14,14,12,24,24,18,14,9,10,22,14,...S.extraCols.map(()=>16),14].map(w=>({wch:w}));
+ ws1['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:Math.max(rows.length-1,0),c:hdr.length-1}})};
+ const pr=[['Record ID','Sr#','Chak / Mouza','Name','PSID','Date','Amount','Note']];
+ S.records.forEach((r,i)=>(r.payments||[]).forEach(p=>pr.push([r.id,r.sr||i+1,r.chak||'',r.name||'',p.psid||'',p.date||'',Number(p.amount)||0,p.note||''])));
+ const ws2=XLSX.utils.aoa_to_sheet(pr);ws2['!cols']=[14,6,12,24,22,12,10,24].map(w=>({wch:w}));
+ const st=S.settings;const ws3=XLSX.utils.aoa_to_sheet([['Key','Value'],['title',st.title],['circle',st.circle],['year',st.year],['screenFont',st.screenFont],['print',JSON.stringify(st.print)],['v',2]]);ws3['!cols']=[{wch:14},{wch:70}];
+ const wb=S.wb||XLSX.utils.book_new();
+ setSheet(wb,S.dataSheet||'AIT Data',ws1);setSheet(wb,'AIT Payments',ws2);setSheet(wb,'AIT Settings',ws3);
+ S.wb=wb;return XLSX.write(wb,{bookType:'xlsx',type:'array'})}
+function downloadBlob(buf,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const defName=()=>'AIT_Khata_'+(state.settings.year||'').replace(/[^\w\-]/g,'')+'.xlsx';
+
+/* ---------- file actions ---------- */
+async function saveFile(a,b){state.saving=true;try{await saveFileInner(a,b)}finally{state.saving=false}}
+async function saveFileInner(asNew,silent){
+ try{
+  if(!FS){if(silent)return;downloadBlob(buildXlsx(),state.fileName||defName());if(!state.fileName)state.fileName=defName();state.dirty=false;state.lastSaved=Date.now();updStatus();persist();toast('Excel file download ho gayi');return}
+  if(asNew||!state.handle){if(silent)return;const h=await showSaveFilePicker({suggestedName:state.fileName||defName(),types:[XLSX_TYPE]});state.handle=h;state.fileName=h.name}
+  else{let p=await state.handle.queryPermission({mode:'readwrite'});if(p!=='granted'){if(silent)return;p=await state.handle.requestPermission({mode:'readwrite'});if(p!=='granted'){toast('File permission nahi mili','err');return}}
+   if(!state.wb){try{state.wb=XLSX.read(await(await state.handle.getFile()).arrayBuffer(),{type:'array'})}catch(e){}}}
+  const buf=buildXlsx();const w=await state.handle.createWritable();await w.write(buf);await w.close();try{state.fileMod=(await state.handle.getFile()).lastModified}catch(e){}
+  state.dirty=false;state.lastSaved=Date.now();updStatus();persist();if(!silent)toast('Saved — '+state.fileName)
+ }catch(e){if(e&&e.name==='AbortError')return;toast('Save fail: '+(e.message||e),'err')}}
+let ftimer;function scheduleFile(){if(!(FS&&state.handle&&state.settings.autoFile))return;clearTimeout(ftimer);ftimer=setTimeout(()=>saveFile(false,true),1500)}
+async function applyLoaded(res,file,handle){
+ state.records=res.records;state.extraCols=res.extras||[];state.dataSheet=res.dataSheet||'AIT Data';state.wb=res.wb||null;
+ if(res.set){const s=res.set;['title','circle','year'].forEach(k=>{if(s[k])state.settings[k]=String(s[k])});if(s.screenFont!==undefined)state.settings.screenFont=num(s.screenFont);
+  if(s.print){try{const p=JSON.parse(s.print);state.settings=mergeSettings(Object.assign({},state.settings,{print:p}))}catch(e){}}if(!s.v)state.settings.print.totals=true}
+ const ext=file.name.toLowerCase().match(/\.(\w+)$/);const isX=ext&&ext[1]==='xlsx';
+ state.handle=isX?handle:null;state.fileMod=(isX&&handle)?file.lastModified:0;state.fileName=isX?file.name:file.name.replace(/\.\w+$/,'')+'.xlsx';
+ state.dirty=!isX;state.lastSaved=isX?Date.now():0;undoS.length=0;redoS.length=0;
+ render();persist();updateRecent();toast(res.records.length+' records load hue — '+file.name)}
+async function openFile(){
+ if(state.dirty&&!confirm('Unsaved changes hain. Phir bhi nayi file kholni hai?'))return;
+ if(FS){try{const[h]=await showOpenFilePicker({types:[{description:'Excel / CSV',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xlsm'],'application/vnd.ms-excel':['.xls','.csv'],'text/csv':['.csv']}}]});await loadFileObj(await h.getFile(),h)}catch(e){if(e.name!=='AbortError')toast(e.message,'err')}}
+ else $('openInput').click()}
+async function loadFileObj(file,handle){try{const res=await parseAnyFile(file);if(!res.records.length){toast('Is file mein koi record nahi mila','err');return}await applyLoaded(res,file,handle)}catch(e){toast('File open fail: '+e.message,'err')}}
+async function openRecent(i){const list=(await idbGet('recent'))||[];const e=list[i];if(!e)return;$('recentPop').classList.remove('open');
+ if(state.dirty&&!confirm('Unsaved changes hain. Phir bhi kholni hai?'))return;
+ if(e.handle){try{let p=await e.handle.queryPermission({mode:'readwrite'});if(p!=='granted')p=await e.handle.requestPermission({mode:'readwrite'});if(p==='granted'){await loadFileObj(await e.handle.getFile(),e.handle);return}}catch(err){}}
+ applyData(e.data);state.fileName=e.name;state.handle=null;state.wb=null;state.dirty=true;undoS.length=0;redoS.length=0;render();persist();toast('Browser mein save ki hui copy khuli (original file link nahi mila). Save As se dobara link karein.')}
+async function reloadFile(){if(!state.handle){openFile();return}if(state.dirty&&!confirm('Unsaved changes hain. File se dobara load karein?'))return;
+ try{let p=await state.handle.queryPermission({mode:'readwrite'});if(p!=='granted')p=await state.handle.requestPermission({mode:'readwrite'});if(p!=='granted')return;await loadFileObj(await state.handle.getFile(),state.handle)}catch(e){toast('Reload fail: '+e.message,'err')}}
+let chk=false;
+async function checkExternal(){if(!state.handle||chk||state.saving)return;chk=true;
+ try{if(await state.handle.queryPermission({mode:'readwrite'})!=='granted')return;const f=await state.handle.getFile();
+  if(f.lastModified>(state.fileMod||0)+500){if(state.dirty&&!confirm('Excel file bahar se badli hai, aur yahan bhi unsaved changes hain. File ka data load karein? (yahan ki changes chali jayengi)')){state.fileMod=f.lastModified;return}await loadFileObj(f,state.handle)}}
+ catch(e){}finally{chk=false}}
+function downloadExample(){const sv={r:state.records,w:state.wb,x:state.extraCols,d:state.dataSheet};const N=['حمیر ابلال خان','ابراہیم خان','اصغر علی خان'],F=['بلال اسرائیل خان','بلال اسرائیل خان','خولہ خانم'],C=['3520066181876','3520014429345','3130420575355'],P=['40752611257038319','40752611248656688','40752611258400562'],A=[25015,50015,20015];
+ state.records=[0,1,2].map(i=>({id:uid(),sr:String(i+1),qanungoi:'صادق آباد',patwar:'برتھلہ',chak:'150/P',name:N[i],father:F[i],cnic:C[i],type:i===1?'Orchard':'Crop',year:'2027',opening:A[i],psid:P[i],payments:i===0?[{date:today(),amount:5000,psid:'',note:'Sample jama'}]:[],extra:{}}));
+ state.wb=null;state.extraCols=[];state.dataSheet='AIT Data';try{downloadBlob(buildXlsx(),'AIT_Example.xlsx')}finally{state.records=sv.r;state.wb=sv.w;state.extraCols=sv.x;state.dataSheet=sv.d}}
+function newFile(){if(state.dirty&&!confirm('Unsaved changes hain. Nayi khali file banani hai?'))return;state.records=[];state.extraCols=[];state.wb=null;state.handle=null;state.fileName='';state.dirty=false;state.lastSaved=0;undoS.length=0;redoS.length=0;render();persist()}
+
+/* ---------- import ---------- */
+let pendingImport=null;
+async function chooseImport(file){try{const res=await parseAnyFile(file);if(!res.records.length){toast('Koi record nahi mila — columns check karein','err');return}pendingImport=res;
+ $('impInfo').textContent=file.name+' mein '+res.records.length+' records mile.';openM('impModal')}catch(e){toast('Import fail: '+e.message,'err')}}
+function doImport(){const mode=document.querySelector('input[name=impMode]:checked').value;const res=pendingImport;if(!res)return;
+ let added=0;change(()=>{res.extras.forEach(c=>{if(!state.extraCols.includes(c))state.extraCols.push(c)});
+  if(mode==='replace'){state.sel.clear();state.records=res.records;added=res.records.length}
+  else{const have=new Set(state.records.map(r=>r.psid).filter(Boolean));res.records.forEach(r=>{if(r.psid&&have.has(r.psid))return;state.records.push(r);added++})}});
+ closeM('impModal');pendingImport=null;toast(added+' records import hue')}
+
+/* ---------- filtering ---------- */
+function filtered(){const chak=$('flChak').value,type=$('flType').value,st=$('flStatus').value,q=$('flSearch').value.trim().toLowerCase();
+ return state.records.filter(r=>{if(chak&&r.chak!==chak)return false;if(type&&r.type!==type)return false;if(st&&stOf(r)!==st)return false;
+  if(q){const hay=[r.name,r.father,r.cnic,r.chak,r.sr,r.psid,(r.payments||[]).map(p=>p.psid).join(' ')].join(' ').toLowerCase();if(!hay.includes(q))return false}return true})}
+
+/* ---------- render ---------- */
+function applyHeader(){$('tTitle').textContent=state.settings.title;$('tCircle').textContent=state.settings.circle+' · Tax Year '+state.settings.year}
+function updStatus(){$('chipName').textContent=state.fileName||'Untitled';$('chipName').title=state.handle?'Linked file: Save isi Excel file mein hoga':'File linked nahi: pehli Save par location poochhega';const s=$('chipState');let t,c='ok';
+ if(state.dirty){t=(state.handle&&state.settings.autoFile&&FS)?'Syncing…':'Unsaved';c='warn'}else if(state.lastSaved)t='Saved '+hhmm(state.lastSaved);else t='Browser autosave';
+ s.textContent=t;s.className=c;$('bUndo').disabled=!undoS.length;$('bRedo').disabled=!redoS.length;
+ $('zLbl').textContent=state.settings.screenFont?Math.round(state.settings.screenFont)+'px':'Auto'}
+function renderStats(list){const o=list.reduce((a,r)=>a+(+r.opening||0),0),p=list.reduce((a,r)=>a+paid(r),0);
+ $('sTotal').textContent=list.length+(list.length!==state.records.length?' / '+state.records.length:'');$('sOpen').textContent=fmtN(o);$('sPaid').textContent=fmtN(p);$('sBal').textContent=fmtN(o-p);$('sPct').style.width=(o?Math.min(100,p/o*100):0)+'%'}
+function fillChaks(){const sel=$('flChak'),cur=sel.value;const chaks=[...new Set(state.records.map(r=>r.chak).filter(Boolean))].sort();
+ const sig=chaks.join('|');if(sel.dataset.sig===sig)return;sel.dataset.sig=sig;sel.innerHTML='<option value="">All Chaks</option>'+chaks.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('')}
+function render(){applyHeader();fillChaks();const list=filtered();renderStats(list);
+ if(tab===1)renderLedger(list);else if(tab===2)renderChak(list);else renderDate(list);
+ $('zoomBox').style.display=tab===1?'flex':'none';updSelBar();syncSelAll();updStatus()}
+function emptyHTML(){return`<div class="empty"><h2>Koi record nahi</h2><div>Apni Excel file kholein, ya naya data import / add karein.</div><div class="row">${state.lastSession?`<button class="btn btn-s" data-go="restore">${ic('recent')}Restore last session (${state.lastSession.data.records.length} records)</button>`:''}<button class="btn btn-p" data-go="open">${ic('open')}Open Excel File</button><button class="btn btn-b" data-go="import">${ic('import')}Import</button><button class="btn btn-g" data-go="add">${ic('plus')}Add Farmer</button><button class="btn btn-g" data-go="example">${ic('export')}Example Excel</button></div></div>`}
+function renderLedger(list){
+ const wrap=$('wrap');state.viewIds=list.map(r=>r.id);if(!state.records.length){wrap.innerHTML=emptyHTML();$('hint').textContent='';return}
+ const avail=wrap.clientWidth;if(avail<50)return;const ACT=140,FIX=ACT+34;const base={};const keepTop=wrap.scrollTop;
+ let tO=0,tP=0,tB=0;list.forEach(r=>{tO+=+r.opening||0;tP+=paid(r);tB+=bal(r)});const fv={opening:fmtN(tO),received:fmtN(tP),balance:fmtN(tB)};const BOLD=['name','opening','received','balance'];
+ COLS.forEach(c=>{const bd=BOLD.includes(c.k);let hw=tw(c.lbl,true,'screen'),dw=0;list.forEach((r,i)=>{const x=tw(disp(c,r,i),bd,'screen');if(x>dw)dw=x});if(fv[c.k])dw=Math.max(dw,tw(fv[c.k],true,'screen'));base[c.k]=Math.max(hw,Math.min(dw*1.07,300))+16+(c.k==='status'?20:0)});
+ let vis=COLS.slice();const manual=state.settings.screenFont||0;let fit,sum;
+ for(;;){sum=vis.reduce((a,c)=>a+base[c.k],0);fit=16*(avail-FIX)/sum;const need=manual?manual>fit+.01:fit<10.5;if(!need||vis.length<=4)break;let ix=0;vis.forEach((c,i)=>{if(c.pri<vis[ix].pri)ix=i});vis.splice(ix,1)}
+ const font=Math.max(6,Math.min(manual||17,fit));state.curFont=font;const sc=(avail-FIX)/sum;
+ const hiddenN=COLS.length-vis.length;$('hint').textContent=hiddenN?hiddenN+' column(s) screen par chhupe — A− dabayein ya window barhayein':'';
+ let h=`<table class="grid" style="font-size:${font}px"><colgroup><col style="width:34px">${vis.map(c=>`<col style="width:${(base[c.k]*sc).toFixed(1)}px">`).join('')}<col style="width:${ACT}px"></colgroup><thead><tr><th><input type="checkbox" id="selAll" title="Select all (filtered)"></th>${vis.map(c=>`<th>${c.lbl}</th>`).join('')}<th>Actions</th></tr></thead><tbody>`;
+ list.forEach((r,i)=>{const s=stOf(r);
+  h+=`<tr class="${s==='paid'?'paidrow':''}${state.sel.has(r.id)?' selrow':''}"><td><input type="checkbox" class="rs" data-id="${r.id}" ${state.sel.has(r.id)?'checked':''}></td>`+vis.map(c=>{const t=disp(c,r,i);if(c.k==='status')return`<td><span class="pill ${s}">${t}</span></td>`;
+   let cl=isUrdu(t)?'u':'';let inner=esc(t);if(c.k==='received'&&t)inner=`<span class="g">${inner}</span>`;if(c.k==='balance')inner=`<span class="${bal(r)>0?'r':'g'}">${inner}</span>`;if(c.k==='name'||c.k==='opening')inner=`<b>${inner}</b>`;
+   return`<td class="${cl}" title="${esc(t)}">${inner}</td>`}).join('')+
+  `<td class="act"><div class="acts"><button class="ab pay" data-a="pay" data-id="${r.id}" title="Jama karein">${ic('pay',16)}</button><button class="ab his" data-a="hist" data-id="${r.id}" title="History / Khata">${ic('hist',16)}</button><button class="ab edt" data-a="edit" data-id="${r.id}" title="Edit">${ic('edit',16)}</button><button class="ab del" data-a="del" data-id="${r.id}" title="Delete">${ic('trash',16)}</button></div></td></tr>`});
+ const fi=vis.findIndex(c=>fv[c.k]);h+=`</tbody><tfoot><tr><td></td>`+(fi>0?`<td colspan="${fi}" style="text-align:right;padding-right:1em">Total (${list.length} entries)</td>`+vis.slice(fi).map(c=>`<td>${fv[c.k]||''}</td>`).join(''):vis.map((c,i)=>`<td>${i===0?'Total':fv[c.k]||''}</td>`).join(''))+`<td></td></tr></tfoot></table>`;
+ if(!list.length)h+='<div class="empty">Filter se koi record match nahi hua.</div>';
+ wrap.innerHTML=h;wrap.scrollTop=keepTop}
+function syncSelAll(){const a=$('selAll');if(a)a.checked=state.viewIds.length>0&&state.viewIds.every(id=>state.sel.has(id))}
+function updSelBar(){state.sel.forEach(id=>{if(!rec(id))state.sel.delete(id)});const b=$('selBar'),rs=state.records.filter(r=>state.sel.has(r.id));if(tab!==1||!rs.length){b.style.display='none';return}
+ const o=rs.reduce((a,r)=>a+(+r.opening||0),0),p=rs.reduce((a,r)=>a+paid(r),0);
+ b.style.display='flex';b.innerHTML=`<b>${rs.length} selected</b><span>Amount: <b>${fmtN(o)}</b></span><span>Received: <b class="g">${fmtN(p)}</b></span><span>Balance: <b class="r">${fmtN(o-p)}</b></span><span class="grow"></span><button class="btn btn-b" data-sb="print">${ic('print',16)}Print selected</button><button class="btn btn-g" data-sb="clear">Clear selection</button>`}
+function applySelDOM(){$('wrap').querySelectorAll('.rs').forEach(c=>{c.checked=state.sel.has(c.dataset.id);c.closest('tr').classList.toggle('selrow',c.checked)});updSelBar();syncSelAll()}
+function groupChak(list){const by={};list.forEach(r=>{const k=r.chak||'-';const g=by[k]||(by[k]={n:0,o:0,p:0});g.n++;g.o+=+r.opening||0;g.p+=paid(r)});return by}
+function renderChak(list){const by=groupChak(list);const ks=Object.keys(by).sort();let tn=0,to=0,tp=0;
+ let h=`<table class="simple"><thead><tr><th>Chak</th><th>Entries</th><th>Amount</th><th>Received</th><th>Balance</th></tr></thead><tbody>`;
+ ks.forEach(k=>{const g=by[k];tn+=g.n;to+=g.o;tp+=g.p;h+=`<tr><td><b>${esc(k)}</b></td><td>${g.n}</td><td>${fmtN(g.o)}</td><td class="g">${fmtN(g.p)}</td><td class="r">${fmtN(g.o-g.p)}</td></tr>`});
+ $('wrap').innerHTML=h+`</tbody><tfoot><tr><td>Total</td><td>${tn}</td><td>${fmtN(to)}</td><td>${fmtN(tp)}</td><td>${fmtN(to-tp)}</td></tr></tfoot></table>`;$('hint').textContent=''}
+function datePays(list){const from=$('flFrom').value,to=$('flTo').value,all=[];list.forEach(r=>(r.payments||[]).forEach(p=>{if(from&&(!p.date||p.date<from))return;if(to&&(!p.date||p.date>to))return;all.push({sr:String(r.sr||state.records.indexOf(r)+1),date:p.date||'',chak:r.chak,name:r.name,psid:p.psid,amount:p.amount,note:p.note||''})}));all.sort((a,b)=>b.date.localeCompare(a.date));return all}
+function renderDate(list){const all=datePays(list);let t=0;
+ let h=`<table class="simple"><thead><tr><th>Sr#</th><th>Date</th><th>Chak</th><th>Name</th><th>PSID / Receipt</th><th>Amount</th><th>Note</th></tr></thead><tbody>`;
+ all.forEach(x=>{t+=+x.amount||0;h+=`<tr><td>${esc(x.sr)}</td><td>${esc(x.date||'-')}</td><td>${esc(x.chak)}</td><td class="${isUrdu(x.name)?'u':''}" style="font-size:${isUrdu(x.name)?'18px':'inherit'}">${esc(x.name)}</td><td>${esc(x.psid||'')}</td><td class="g">${fmtN(x.amount)}</td><td>${esc(x.note)}</td></tr>`});
+ $('wrap').innerHTML=h+`</tbody><tfoot><tr><td colspan="5">Total Vasooli</td><td>${fmtN(t)}</td><td></td></tr></tfoot></table>`;$('hint').textContent=''}
+
+/* ---------- records: pay / edit / history ---------- */
+let curId=null;const rec=id=>state.records.find(r=>r.id===id);
+function openPay(id){const r=rec(id);if(!r)return;curId=id;$('payName').textContent=r.name;$('payStart').textContent=fmtN(r.opening);$('payAlready').textContent=fmtN(paid(r));$('payBal').textContent=fmtN(bal(r));
+ $('payAmt').value='';$('payDate').value=today();$('payPsid').value=r.psid||'';$('payNote').value='';openM('payModal');setTimeout(()=>$('payAmt').focus(),50)}
+function savePay(){const r=rec(curId);if(!r)return;const a=Number($('payAmt').value);if(!a||a<=0){toast('Amount likhein','err');return}
+ if(a>bal(r)+.01&&!confirm('Amount balance se zyada hai. Phir bhi save karein?'))return;
+ change(()=>{r.payments=r.payments||[];r.payments.push({date:$('payDate').value||today(),amount:a,psid:$('payPsid').value.trim(),note:$('payNote').value.trim()})});closeM('payModal');toast('Jama save — balance '+fmtN(bal(r)))}
+const FF=['ffSr','ffChak','ffQan','ffPat','ffName','ffFather','ffCnic','ffPsid','ffOpen'];
+function openForm(id){const r=id?rec(id):null;$('formTitle').textContent=r?'Edit Record':'Add Farmer';$('editId').value=id||'';
+ FF.forEach(f=>$(f).value='');if(r){$('ffSr').value=r.sr||'';$('ffChak').value=r.chak||'';$('ffQan').value=r.qanungoi||'';$('ffPat').value=r.patwar||'';$('ffName').value=r.name||'';$('ffFather').value=r.father||'';$('ffCnic').value=r.cnic||'';$('ffPsid').value=r.psid||'';$('ffOpen').value=r.opening||'';$('ffType').value=r.type||'Crop';$('ffYear').value=r.year||''}
+ else{$('ffYear').value=state.settings.year;$('ffType').value='Crop';const last=state.records[state.records.length-1];if(last){$('ffChak').value=last.chak||'';$('ffQan').value=last.qanungoi||'';$('ffPat').value=last.patwar||''}}
+ openM('formModal');setTimeout(()=>$('ffName').focus(),50)}
+function saveForm(){const id=$('editId').value;const name=$('ffName').value.trim(),chak=$('ffChak').value.trim(),opening=Number($('ffOpen').value)||0;
+ if(!name||!chak||!opening){toast('Name, Chak aur Amount zaroori hain','err');return}
+ const psid=$('ffPsid').value.trim();if(psid&&state.records.some(x=>x.psid===psid&&x.id!==id)&&!confirm('Yeh PSID pehle se maujood hai. Phir bhi save karein?'))return;
+ const o={sr:$('ffSr').value.trim(),chak,qanungoi:$('ffQan').value.trim(),patwar:$('ffPat').value.trim(),name,father:$('ffFather').value.trim(),cnic:$('ffCnic').value.trim(),type:$('ffType').value,year:$('ffYear').value.trim(),opening,psid};
+ change(()=>{if(id)Object.assign(rec(id),o);else state.records.push(Object.assign({id:uid(),payments:[],extra:{}},o))});closeM('formModal');toast('Save ho gaya')}
+function delRec(id){const r=rec(id);if(!r||!confirm('"'+r.name+'" delete karna hai? (Undo se wapis aa sakta hai)'))return;change(()=>{state.records=state.records.filter(x=>x.id!==id)})}
+function openHist(id){const r=rec(id);if(!r)return;curId=id;$('histName').textContent=r.name;
+ $('histMeta').textContent=`Chak ${r.chak} · CNIC ${r.cnic||'-'} · Tax Year ${r.year||''} · Amount ${fmtN(r.opening)} · Jama ${fmtN(paid(r))} · Balance ${fmtN(bal(r))}`;
+ let b=Number(r.opening)||0,h=`<tr><td>-</td><td><b>Start amount</b></td><td>${esc(r.psid||'')}</td><td>-</td><td>${fmtN(b)}</td><td></td></tr>`;
+ (r.payments||[]).forEach((p,i)=>{b-=Number(p.amount)||0;h+=`<tr><td>${esc(p.date||'-')}</td><td>${esc(p.note||'Jama')}</td><td>${esc(p.psid||'')}</td><td class="g">${fmtN(p.amount)}</td><td>${fmtN(b)}</td><td><button class="ab del" data-dp="${i}" title="Yeh jama hataein">${ic('trash',15)}</button></td></tr>`});
+ $('histBody').innerHTML=h+`<tr style="background:#eef2f7"><td colspan="3"><b>Final</b></td><td><b>${fmtN(paid(r))}</b></td><td><b>${fmtN(b)}</b></td><td></td></tr>`;openM('histModal')}
+
+/* ---------- print ---------- */
+const PAPER={A4:[210,297],Legal:[216,356],A3:[297,420],Letter:[216,279]};
+const PCOLS=COLS.filter(c=>!c.screenOnly);
+const headDef=()=>[state.settings.title,state.settings.circle+' | Tax Year: '+state.settings.year];
+function headLines(){const P=state.settings.print,d=headDef();return[P.h1==null?d[0]:P.h1,P.h2==null?d[1]:P.h2,P.h3||''].filter(x=>String(x).trim())}
+function printSpec(){const P=state.settings.print;
+ if(tab===2){const by=groupChak(filtered());let n=0,o=0,p=0;const rows=Object.keys(by).sort().map(k=>{const g=by[k];n+=g.n;o+=g.o;p+=g.p;return{cells:[k,g.n,g.o,g.p,g.o-g.p].map(String)}});
+  if(P.totals)rows.push({tot:1,cells:['Total',n,o,p,o-p].map(String)});return{cols:[{h:['Chak']},{h:['Entries']},{h:['Amount']},{h:['Received']},{h:['Balance']}],rows}}
+ if(tab===3){const all=datePays(filtered());let t=0;const rows=all.map(x=>{t+=+x.amount||0;return{cells:[x.sr,x.date||'-',x.chak||'',x.name||'',x.psid||'',String(x.amount),x.note||'']}});
+  if(P.totals)rows.push({tot:1,cells:['Total','','','','',String(t),'']});return{cols:[{h:['Sr#']},{h:['Date']},{h:['Chak']},{h:['Name']},{h:['PSID /','Receipt']},{h:['Amount']},{h:['Note']}],rows}}
+ const list=(state.printSelOnly&&state.sel.size)?state.records.filter(r=>state.sel.has(r.id)):filtered();const cols=PCOLS.filter(c=>P.cols[c.k]);const rows=list.map((r,i)=>({cells:cols.map(c=>c.t(r,i))}));
+ if(P.totals){let o=0,p=0,b=0;list.forEach(r=>{o+=+r.opening||0;p+=paid(r);b+=bal(r)});const cells=cols.map(()=>''),ix=k=>cols.findIndex(c=>c.k===k);let lab='Total ('+list.length+')';const io=ix('opening'),ir=ix('received'),ib=ix('balance'),ip=ix('psid');
+  if(io>=0)cells[io]=String(o);if(ir>=0)cells[ir]=String(p);if(ib>=0)cells[ib]=String(b);else if(ip>0)cells[ip]='Balance: '+b;else lab+=' | Balance: '+b;cells[0]=lab;rows.push({tot:1,cells})}
+ return{cols:cols.map(c=>({h:c.h})),rows}}
+function layout(spec){const P=state.settings.print;let[w,h]=PAPER[P.paper]||PAPER.A4;const L=Math.max(w,h),S=Math.min(w,h);[w,h]=P.orient==='landscape'?[L,S]:[S,L];
+ const mm=3.7795,m=Math.max(0,Number(P.margin)||0);const W=(w-2*m)*mm,H=(h-2*m-1)*mm*.99;
+ const bw=spec.cols.map((c,ci)=>{const hw=Math.max(...c.h.map(l=>tw(l,true,'print')));let dw=0;spec.rows.forEach(r=>{if(r.tot&&ci===0)return;const t=r.cells[ci];if(t){const x=tw(t,!!r.tot,'print');if(x>dw)dw=x}});return Math.max(hw,Math.min(dw*1.03,320))+14});
+ const sum=bw.reduce((a,b)=>a+b,0),fit=16*W/sum*.985;const hn=headLines().length;const hdrH=f=>f*3.2,titH=f=>(P.title&&hn)?f*(1.7+1.3*(hn-1)+.5):0;
+ const manual=(Number(P.font)||0)*96/72;let f,rowH,N;
+ if(P.rows>0){N=Math.floor(P.rows);f=Math.min(fit,26);for(let i=0;i<3;i++){rowH=(H-hdrH(f)-titH(f))/N;f=Math.min(fit,26,rowH/1.9)}if(manual){f=manual;rowH=(H-hdrH(f)-titH(f))/N}}
+ else{f=manual||Math.min(fit,22);rowH=f*1.9;N=Math.max(1,Math.floor((H-hdrH(f)-titH(f))/rowH));rowH=(H-hdrH(f)-titH(f))/N}
+ return{w,h,m,f,rowH,hdrH:hdrH(f),titH:titH(f),N,pages:Math.max(1,Math.ceil(spec.rows.length/N)),pct:bw.map(x=>x/sum*100),fit,tooBig:manual&&manual>fit+.01}}
+function printHTML(spec,L){const P=state.settings.print;const chunks=[];for(let i=0;i<spec.rows.length;i+=L.N)chunks.push(spec.rows.slice(i,i+L.N));if(!chunks.length)chunks.push([]);
+ return chunks.map(ch=>{let h=`<div class="pg" style="width:${L.w}mm;height:${L.h-1}mm;padding:${L.m}mm">`;
+  if(L.titH)h+=`<div class="ptitle" style="height:${L.titH}px">`+headLines().map((t,i)=>`<div class="${isUrdu(t)?'u':''}" style="font-size:${i?L.f:L.f*1.35}px;${i?'':'font-weight:700;'}line-height:${i?1.3:1.25}">${esc(t)}</div>`).join('')+'</div>';
+  h+=`<table class="pt" style="font-size:${L.f}px"><colgroup>${L.pct.map(p=>`<col style="width:${p.toFixed(3)}%">`).join('')}</colgroup><thead><tr style="height:${L.hdrH}px">${spec.cols.map(c=>`<th>${c.h.map(esc).join('<br>')}</th>`).join('')}</tr></thead><tbody>`;
+  ch.forEach(r=>{if(r.tot){let sp=1;while(sp<r.cells.length&&r.cells[sp]==='')sp++;h+=`<tr class="tot" style="height:${L.rowH}px"><td colspan="${sp}" style="${sp>1?'text-align:right;padding-right:.6em':''}">${esc(r.cells[0])}</td>`+r.cells.slice(sp).map(t=>`<td>${esc(t)}</td>`).join('')+'</tr>'}else h+=`<tr style="height:${L.rowH}px">`+r.cells.map(t=>`<td class="${isUrdu(t)?'u':''}">${esc(t)}</td>`).join('')+'</tr>'});
+  return h+'</tbody></table></div>'}).join('')}
+async function doPrint(){const spec=printSpec();if(!spec.rows.length){toast('Print ke liye koi record nahi','err');return}const L=layout(spec);
+ try{await document.fonts.ready}catch(e){}
+ $('printArea').innerHTML=printHTML(spec,L);$('pageStyle').textContent=`@page{size:${L.w}mm ${L.h}mm;margin:0}`;closeM('prtModal');setTimeout(()=>window.print(),200)}
+window.addEventListener('afterprint',()=>{$('printArea').innerHTML=''});
+function printSlip(){const r=rec(curId);if(!r)return;let b=Number(r.opening)||0;let rows=`<tr><td>-</td><td>Start amount</td><td>${esc(r.psid||'')}</td><td>-</td><td>${r.opening}</td></tr>`;
+ (r.payments||[]).forEach(p=>{b-=Number(p.amount)||0;rows+=`<tr><td>${esc(p.date||'-')}</td><td>${esc(p.note||'Jama')}</td><td>${esc(p.psid||'')}</td><td>${p.amount}</td><td>${b}</td></tr>`});
+ $('printArea').innerHTML=`<div class="pg slip" style="width:210mm;height:296mm;padding:14mm"><h2 style="text-align:center;margin:0 0 4px">${esc(state.settings.title)}</h2><p style="text-align:center;margin:0 0 14px">${esc(state.settings.circle)} | Tax Year ${esc(state.settings.year)}</p>
+ <p style="font-size:14px"><b>Name:</b> <span class="u" style="font-size:20px">${esc(r.name)}</span> &nbsp; <b>Father:</b> <span class="u" style="font-size:20px">${esc(r.father||'')}</span> &nbsp; <b>Chak:</b> ${esc(r.chak)} &nbsp; <b>CNIC:</b> ${esc(r.cnic||'')}</p>
+ <table><tr><th>Date</th><th>Detail</th><th>PSID</th><th>Jama</th><th>Balance</th></tr>${rows}</table><p><b>Total Jama:</b> ${paid(r)} &nbsp; <b>Final Balance:</b> ${bal(r)}</p><br><p>Signature ________________</p></div>`;
+ $('pageStyle').textContent='@page{size:210mm 297mm;margin:0}';closeM('histModal');setTimeout(()=>window.print(),200)}
+function openPrintDlg(){const P=state.settings.print;const hs=tab===1&&state.sel.size>0;$('pSelRow').style.display=hs?'flex':'none';$('pSel').checked=hs;$('pSelN').textContent=state.sel.size+' rows';$('pPaper').value=P.paper;$('pOrient').value=P.orient;$('pMargin').value=P.margin;$('pRows').value=P.rows;$('pFont').value=P.font;$('pTitle').checked=!!P.title;$('pTotals').checked=!!P.totals;const d=headDef();$('pH1').value=P.h1==null?d[0]:P.h1;$('pH2').value=P.h2==null?d[1]:P.h2;$('pH3').value=P.h3||'';
+ $('pColsBox').style.display=tab===1?'block':'none';$('pCols').innerHTML=PCOLS.map(c=>`<label><input type="checkbox" data-pc="${c.k}" ${P.cols[c.k]?'checked':''}> ${esc(c.lbl)}</label>`).join('');openM('prtModal');updPrintInfo()}
+function readPrintOpts(){const P=state.settings.print;P.paper=$('pPaper').value;P.orient=$('pOrient').value;P.margin=Math.max(0,Number($('pMargin').value)||0);P.rows=Math.max(0,Math.floor(Number($('pRows').value)||0));P.font=Math.max(0,Number($('pFont').value)||0);state.printSelOnly=tab===1&&state.sel.size>0&&$('pSel').checked;const d=headDef();P.h1=$('pH1').value===d[0]?null:$('pH1').value;P.h2=$('pH2').value===d[1]?null:$('pH2').value;P.h3=$('pH3').value;P.title=$('pTitle').checked;P.totals=$('pTotals').checked;
+ document.querySelectorAll('[data-pc]').forEach(e=>{P.cols[e.dataset.pc]=e.checked?1:0})}
+function updPrintInfo(){readPrintOpts();persistSoon();const spec=printSpec(),L=layout(spec),i=$('pInfo');
+ i.className='info'+(L.tooBig?' bad':'');i.textContent=`${spec.rows.length} rows · ${L.N} rows per page · ${L.pages} page(s) · font ${(L.f*.75).toFixed(1)} pt`+(L.tooBig?` — yeh font page ki width mein nahi samayega (max ≈ ${(L.fit*.75).toFixed(1)} pt)`:'');
+ $('pGo').disabled=!spec.rows.length}
+
+/* ---------- settings ---------- */
+function openSettings(){$('sTitleIn').value=state.settings.title;$('sCircleIn').value=state.settings.circle;$('sYearIn').value=state.settings.year;$('sAuto').checked=!!state.settings.autoFile;
+ $('sInfo').textContent=FS?'Is browser mein Excel file direct link ho sakti hai: Save dabane par wohi file update hoti hai, aur auto-save on ho to har tabdeeli khud save hoti hai.':'Yeh browser direct file save support nahi karta: Save dabane par Excel file download hogi. Direct save ke liye desktop Chrome ya Edge istemal karein.';openM('setModal')}
+function saveSettings(){change(()=>{state.settings.title=$('sTitleIn').value.trim()||DEF.title;state.settings.circle=$('sCircleIn').value.trim()||DEF.circle;state.settings.year=$('sYearIn').value.trim()||DEF.year});state.settings.autoFile=$('sAuto').checked;closeM('setModal');persistSoon();toast('Settings save')}
+
+/* ---------- events ---------- */
+function bind(){
+ hydrateIcons();
+ $('bNew').onclick=newFile;$('bReload').onclick=reloadFile;window.addEventListener('focus',checkExternal);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkExternal()});$('bOpen').onclick=openFile;$('bSave').onclick=()=>saveFile(false);$('bSaveAs').onclick=()=>saveFile(true);
+ $('bUndo').onclick=undo;$('bRedo').onclick=redo;$('bImport').onclick=()=>$('impInput').click();$('bExport').onclick=()=>{downloadBlob(buildXlsx(),defName());toast('Excel copy download ho gayi')};
+ $('bPrint').onclick=openPrintDlg;$('bSet').onclick=openSettings;$('bAdd').onclick=()=>openForm();
+ $('bRecent').onclick=async e=>{e.stopPropagation();const p=$('recentPop');if(p.classList.toggle('open')){const list=(await idbGet('recent'))||[];p.innerHTML=list.length?list.map((x,i)=>`<button data-ri="${i}"><b>${esc(x.name)}</b><small>${x.count} records · ${new Date(x.savedAt).toLocaleString()}${x.handle?' · linked file':''}</small></button>`).join(''):'<div class="none">Abhi koi recent file nahi</div>'}};
+ $('recentPop').onclick=e=>{const b=e.target.closest('[data-ri]');if(b)openRecent(+b.dataset.ri)};
+ document.addEventListener('click',e=>{if(!e.target.closest('#recentPop'))$('recentPop').classList.remove('open')});
+ $('openInput').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){if(state.dirty&&!confirm('Unsaved changes hain. Phir bhi kholni hai?'))return;loadFileObj(f,null)}};
+ $('impInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)chooseImport(f)};
+ $('impGo').onclick=doImport;
+ let st;$('flSearch').oninput=()=>{clearTimeout(st);st=setTimeout(render,120)};
+ $('flSearch').onkeydown=e=>{if(e.key==='Enter'){const l=filtered();if(l.length===1)openPay(l[0].id)}};
+ ['flChak','flType','flStatus','flFrom','flTo'].forEach(i=>$(i).onchange=render);
+ $('bClear').onclick=()=>{['flChak','flType','flStatus','flSearch','flFrom','flTo'].forEach(i=>$(i).value='');render()};
+ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=+b.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));render()});
+ const setZoom=v=>{state.settings.screenFont=v;persistSoon();render()};
+ $('zMinus').onclick=()=>setZoom(Math.max(7,Math.round((state.settings.screenFont||state.curFont))-1));$('zPlus').onclick=()=>setZoom(Math.min(28,Math.round((state.settings.screenFont||state.curFont))+1));$('zAuto').onclick=()=>setZoom(0);
+ $('selBar').onclick=e=>{const b=e.target.closest('[data-sb]');if(!b)return;if(b.dataset.sb==='print')openPrintDlg();else{state.sel.clear();applySelDOM()}};
+ $('wrap').onclick=e=>{const cb=e.target.closest('.rs');if(cb){const ids=state.viewIds,i=ids.indexOf(cb.dataset.id);
+   if(e.shiftKey&&state.lastSel>=0){const a=Math.min(i,state.lastSel),z=Math.max(i,state.lastSel);ids.slice(a,z+1).forEach(x=>cb.checked?state.sel.add(x):state.sel.delete(x))}else cb.checked?state.sel.add(cb.dataset.id):state.sel.delete(cb.dataset.id);
+   state.lastSel=i;applySelDOM();return}
+  if(e.target.id==='selAll'){const on=e.target.checked;state.viewIds.forEach(x=>on?state.sel.add(x):state.sel.delete(x));applySelDOM();return}
+  const b=e.target.closest('[data-a]');if(b){const id=b.dataset.id,a=b.dataset.a;if(a==='pay')openPay(id);else if(a==='hist')openHist(id);else if(a==='edit')openForm(id);else delRec(id);return}
+  const g=e.target.closest('[data-go]');if(g){const a=g.dataset.go;if(a==='open')openFile();else if(a==='import')$('impInput').click();else if(a==='example')downloadExample();else if(a==='restore')restoreSession();else openForm()}};
+ $('payFull').onclick=()=>{const r=rec(curId);if(r)$('payAmt').value=Math.max(0,bal(r))};$('paySave').onclick=savePay;$('formSave').onclick=saveForm;
+ $('payAmt').onkeydown=e=>{if(e.key==='Enter')savePay()};
+ $('histPrint').onclick=printSlip;
+ $('histBody').onclick=e=>{const b=e.target.closest('[data-dp]');if(!b)return;const r=rec(curId);if(!r||!confirm('Yeh jama entry hata dein?'))return;change(()=>r.payments.splice(+b.dataset.dp,1));openHist(curId)};
+ ['pPaper','pOrient','pMargin','pRows','pFont','pTitle','pTotals','pSel'].forEach(i=>$(i).oninput=updPrintInfo);$('pCols').onchange=updPrintInfo;['pH1','pH2','pH3'].forEach(i=>$(i).oninput=()=>{$('pTitle').checked=true;updPrintInfo()});$('pGo').onclick=doPrint;
+ $('sSave').onclick=saveSettings;
+ $('sWipe').onclick=async()=>{if(!confirm('Browser mein saved data (current + recent) delete ho jayega. Excel files safe rahengi. Jari rakhein?'))return;const d=await idb;if(d){await idbSet('current',null);await idbSet('recent',[])}state.dirty=false;location.reload()};
+ document.querySelectorAll('.mbg').forEach(m=>{m.addEventListener('mousedown',e=>{if(e.target===m)m.classList.remove('open')});m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>m.classList.remove('open'))});
+ document.addEventListener('keydown',e=>{const typing=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
+  if(e.key==='Escape')document.querySelectorAll('.mbg.open').forEach(m=>m.classList.remove('open'));
+  if(!c)return;
+  if(k==='s'){e.preventDefault();saveFile(e.shiftKey)}else if(k==='o'){e.preventDefault();openFile()}else if(k==='p'){e.preventDefault();openPrintDlg()}
+  else if(k==='f'){e.preventDefault();$('flSearch').focus()}
+  else if(!typing&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(!typing&&k==='y'){e.preventDefault();redo()}});
+ window.addEventListener('beforeunload',e=>{if(state.dirty&&!(FS&&state.handle&&state.settings.autoFile)){e.preventDefault();e.returnValue=''}});
+ let lw=0,rt;new ResizeObserver(()=>{const w=$('wrap').clientWidth;if(w===lw)return;lw=w;clearTimeout(rt);rt=setTimeout(render,100)}).observe($('wrap'));
+}
+
+/* ---------- init ---------- */
+async function loadSession(){
+ const pr=await idbGet('prefs');if(pr)state.settings=mergeSettings(pr);
+ const cur=await idbGet('current');
+ if(cur&&cur.data&&(cur.data.records||[]).length){state.lastSession=cur;return}
+ try{const old=JSON.parse(localStorage.getItem('ait_db')||'[]');if(Array.isArray(old)){const recs=old.filter(r=>!(r.id&&/^id_demo/.test(r.id)));if(recs.length){recs.forEach(r=>{r.id=r.id||uid();r.payments=r.payments||[]});const st=JSON.parse(localStorage.getItem('ait_settings')||'null')||{};state.lastSession={fileName:'',dirty:true,data:{records:recs,settings:Object.assign(mergeSettings(),st)}}}}}catch(e){}
+}
+async function restoreSession(){const cur=state.lastSession;if(!cur)return;applyData(cur.data);state.fileName=cur.fileName||'';state.dirty=!!cur.dirty;state.fileMod=cur.fileMod||0;state.lastSession=null;
+ if(state.fileName){const list=(await idbGet('recent'))||[];const e=list.find(x=>x.name===state.fileName);if(e&&e.handle)state.handle=e.handle}
+ render();persist();checkExternal()}
+(async function init(){bind();await loadSession();render();checkExternal();
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{wcache=new Map();render()});
+})();
+</script>
+</body>
+</html>
