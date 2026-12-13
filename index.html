@@ -56,6 +56,11 @@ svg{display:block;flex:none}
 .hint{margin-left:auto;font-size:11px;color:var(--amber);align-self:center;padding-right:6px}
 /* table */
 #wrap{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fff;margin:0 12px 12px;border:1px solid var(--line);border-radius:0 12px 12px 12px;scrollbar-gutter:stable}
+/* Developer credit */
+.dev-credit{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:5px;min-height:27px;padding:3px 16px 7px;color:#64748b;font-size:10.5px;letter-spacing:.12px;line-height:1.4}
+.dev-credit strong{color:#334155;font-weight:700}
+.dev-credit .dev-sep{color:#a0aaba}
+@media(max-width:600px){.dev-credit{justify-content:center;text-align:center;flex-wrap:wrap;padding:2px 8px 6px;font-size:10px;min-height:29px}}
 table.grid{width:100%;table-layout:fixed;border-collapse:collapse}
 .grid th{position:sticky;top:0;z-index:2;background:var(--navy);color:#fff;padding:9px .3em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .grid td{padding:3px .3em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #edf0f5;border-left:1px solid #f3f5f9;line-height:1.75}
@@ -173,6 +178,13 @@ input.uf,.filters input.uf{font-family:'Jameel Noori Nastaleeq','Noto Nastaliq U
  <div class="zoom" id="zoomBox"><button id="zMinus" title="Smaller font">A−</button><span id="zLbl">Auto</span><button id="zPlus" title="Bigger font">A+</button><button id="zAuto" title="Auto fit to screen">Auto</button></div>
 </div>
 <div id="wrap"></div>
+<footer class="dev-credit" aria-label="Software developer contact">
+ <span>Developed by</span>
+ <strong>Syed Ahmed Raza Shah</strong>
+ <span class="dev-sep">·</span>
+ <span>Mobile:</span>
+ <strong>0308-7659192</strong>
+</footer>
 
 <!-- PAY -->
 <div class="mbg" id="payModal"><div class="modal">
